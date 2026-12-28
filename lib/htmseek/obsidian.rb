@@ -12,3 +12,4 @@ module Htmseek
 end
 
 require_relative "obsidian/mask"
+require_relative "obsidian/reference"
