@@ -14,3 +14,5 @@ end
 require_relative "obsidian/mask"
 require_relative "obsidian/reference"
 require_relative "obsidian/index"
+require_relative "obsidian/tags"
+require_relative "obsidian/readable"
