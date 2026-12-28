@@ -11,8 +11,7 @@ module Htmseek
       NUMBER  = /\A[\p{N}\/]+\z/
       # Letters that do not come apart into a plain one and a mark
       PLAIN   = { "ß" => "ss", "ø" => "o", "æ" => "ae", "œ" => "oe", "đ" => "d", "ð" => "d", "þ" => "th", "ł" => "l", "ħ" => "h", "ı" => "i" }.freeze
-      LONGEST = 100 # characters of a tag
-      MOST    = 100 # tags of one note
+      MOST    = 100 # tags of one note, each of no more than 100 characters
 
       module_function
 
@@ -27,8 +26,8 @@ module Htmseek
       # @return [String, nil] the tag as it can be stored, its levels joined by ":"; what follows
       #   a level of which nothing remains is left out; nil: nothing remains
       def fold(name)
-        levels = name.split("/").reject(&:empty?).map { fold_level(it) }
-        levels.take_while { !it.empty? }.join(":").then { it unless it.empty? }
+        path = name.split("/").reject(&:empty?).map { fold_level(it) }.take_while { _1 != "" }.join(":")
+        path unless path.empty?
       end
 
       # @return [String] of a-z, 0-9 and "-"
@@ -41,9 +40,9 @@ module Htmseek
       # @return [Array(Array<String>, Array<String>)] those that are kept, one for each stored path,
       #   and those of which nothing remains
       def sorted(names)
-        short = names.select { it.length <= LONGEST }.uniq
-        kept, left = short.partition { fold(it) }
-        [ kept.uniq { fold(it) }.first(MOST), left.first(MOST) ]
+        folded = names.select { it.length <= MOST }.uniq.map { [ it, fold(it) ] }
+        kept, left = folded.partition { |_, path| path }
+        [ kept.uniq(&:last).first(MOST).map(&:first), left.first(MOST).map(&:first) ]
       end
     end
   end

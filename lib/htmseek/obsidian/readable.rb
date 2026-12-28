@@ -27,14 +27,19 @@ module Htmseek
 
       # @return [String] what is read in the place of a link
       def words(reference)
-        return reference.shown.empty? ? name(reference) : reference.shown if reference.style == :markdown
+        shown = reference.shown.to_s
+        return caption(shown) if picture?(reference)
 
-        picture = Index::OTHERS.include?(File.extname(reference.target).delete_prefix(".").downcase)
-        shown = reference.shown
-        return shown && !(reference.embed && shown.match?(SIZE)) ? shown : "" if picture && reference.embed
-
-        shown || name(reference)
+        shown.empty? ? name(reference) : shown
       end
+
+      # @return [Boolean] whether it shows a picture or the like, which is no document
+      def picture?(reference)
+        reference.style == :wiki && reference.embed && Index::OTHERS.include?(File.extname(reference.target).delete_prefix(".").downcase)
+      end
+
+      # @return [String] the words under a picture; "" when a size is all there is
+      def caption(shown) = shown.match?(SIZE) ? "" : shown
 
       # @return [String] such as "Note > Heading"
       def name(reference)

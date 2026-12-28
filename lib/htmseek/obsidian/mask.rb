@@ -9,7 +9,6 @@ module Htmseek
     # text   - the blanked note
     # hidden - [from, to] in bytes of each comment, which no reader sees
     class Mask < Data.define(:text, :hidden)
-      BLANK    = "\u0001"
       FENCE    = /\A[ \t]*(?:>[ \t]*)*(`{3,}(?=[^`]*$)|~{3,})/
       ITEM     = /\A {0,3}(?:[-*+]|\d{1,9}[.)])[ \t]/
       INDENTED = /\A(?: {4}|\t)/
@@ -20,18 +19,17 @@ module Htmseek
       # @return [Mask]
       def self.of(note)
         bytes = note.b
-        code_blocks(note).each { |from, to| blank(bytes, from, to) }
-        hidden = []
-        spans(bytes).each do |from, to, comment|
-          blank(bytes, from, to)
-          hidden << [ from, to ] if comment
-        end
-        new(text: bytes.force_encoding(Encoding::UTF_8), hidden:)
+        blank(bytes, code_blocks(note))
+        spans = spans(bytes)
+        blank(bytes, spans)
+        new(text: bytes.force_encoding(Encoding::UTF_8), hidden: spans.filter_map { |from, to, comment| [ from, to ] if comment })
       end
 
       # Puts a sign in the place of each byte, but of the ends of lines
-      def self.blank(bytes, from, to)
-        bytes[from...to] = bytes[from...to].tr("^\n", BLANK)
+      #
+      # @param places [Array<Array>] each begins with a byte from and a byte to
+      def self.blank(bytes, places)
+        places.each { |from, to| bytes[from...to] = bytes[from...to].tr("^\n", "\u0001") }
       end
 
       # @return [Array<Array(Integer, Integer)>] of the lines that are code
@@ -131,16 +129,13 @@ module Htmseek
         def code(sign, at)
           return if escaped?(at)
 
-          ending = after(sign, at + sign.bytesize)
+          length = sign.bytesize
+          ending = after(sign, at + length)
           paragraph = after("\n", at)
-          [ at, ending + sign.bytesize, false ] if ending && (!paragraph || ending < paragraph)
+          [ at, ending + length, false ] if ending && (!paragraph || ending < paragraph)
         end
 
-        def escaped?(at)
-          count = 0
-          count += 1 while at > count && @bytes.getbyte(at - count - 1) == "\\".ord
-          count.odd?
-        end
+        def escaped?(at) = (0...at).reverse_each.take_while { @bytes.getbyte(it) == "\\".ord }.size.odd?
 
         # @return [Integer, nil] the first place of a sign at or after +from+
         def after(sign, from) = @places[sign]&.bsearch { it >= from }

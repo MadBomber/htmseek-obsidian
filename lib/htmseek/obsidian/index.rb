@@ -25,9 +25,9 @@ module Htmseek
 
       # @param keys [Array<String>] of the documents: their paths below the vault
       def initialize(keys)
-        ordered = keys.sort
-        @paths = ordered.reverse.to_h { [ Index.fold(it), it ] }
-        @names = ordered.group_by { Index.fold(File.basename(it)) }
+        pairs = keys.sort.map { [ it, Index.fold(it) ] }
+        @paths = pairs.reverse.to_h(&:reverse)
+        @names = pairs.group_by { File.basename(it.last) }
       end
 
       # @param target [String] as written, without heading
@@ -51,11 +51,18 @@ module Htmseek
       # @return [String, nil]
       def shortest(path, folder)
         wanted = Index.fold(path)
-        ending = "/#{wanted}"
         below = Index.fold(folder)
-        @names.fetch(File.basename(wanted), []).select { Index.fold(it).end_with?(ending) }
-              .min_by { [ it.count("/"), Index.fold(it).start_with?(below) ? 0 : 1, it.length, it ] }
+        ending_so(wanted).min_by { rank(*it, below) }&.first
       end
+
+      # @return [Array<Array(String, String)>] keys that end in that path, each with its folded form
+      def ending_so(wanted)
+        ending = "/#{wanted}"
+        @names.fetch(File.basename(wanted), []).select { it.last.end_with?(ending) }
+      end
+
+      # @return [Array] the less, the sooner it is the one that is meant
+      def rank(key, folded, below) = [ key.count("/"), folded.start_with?(below) ? 0 : 1, key.length, key ]
     end
   end
 end

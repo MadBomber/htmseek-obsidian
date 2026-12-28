@@ -18,6 +18,7 @@ module Htmseek
       # memo  - the names a note links to, to be given back at the next listing; or nil
       # doubt - why it cannot be read, or nil
       Listed = Data.define(:key, :stamp, :memo, :doubt)
+      # complete - false when files may be missing
       Listing = Data.define(:files, :complete)
 
       # @param path [String] of the vault
@@ -36,7 +37,7 @@ module Htmseek
       # @raise [Files::NoFolder]
       def listing(known: {})
         walk = @folder.walk
-        found = walk.files.select { kept?(it.key) }
+        found = walk.files.select { |file| kept?(file.key) }
         index = Index.new(found.map(&:key))
         Listing.new(files: found.map { listed(it, index, known[it.key]) }, complete: walk.complete)
       end
@@ -89,7 +90,8 @@ module Htmseek
       def listed(found, index, memo)
         key = found.key
         base = "#{@reader.stamp(**found.to_h)}:o#{VERSION}"
-        return Listed.new(key:, stamp: base, memo: nil, doubt: found.doubt) unless note?(key) && !found.doubt
+        doubt = found.doubt
+        return Listed.new(key:, stamp: base, memo: nil, doubt:) if doubt || !note?(key)
 
         targets = remembered(memo, base) || links_in(key)
         Listed.new(key:, stamp: "#{base}:#{digest(targets, key, index)}", memo: written_down(base, targets), doubt: nil)
@@ -97,7 +99,10 @@ module Htmseek
 
       # @return [Array<String>, nil] the names that were written down of the note as it is now
       def remembered(memo, base)
-        memo["t"] if memo.is_a?(Hash) && memo["s"] == base && memo["t"].is_a?(Array) && memo["t"].all?(String)
+        case (memo.values_at("s", "t") if memo.is_a?(Hash))
+        in [ ^base, Array => targets ] then targets if targets.all?(String)
+        else nil
+        end
       end
 
       # @return [Hash, nil] nil when it would be too much

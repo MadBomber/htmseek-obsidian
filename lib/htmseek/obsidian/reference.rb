@@ -55,9 +55,10 @@ module Htmseek
       def self.wikilink(note, match)
         named, shown = said(note, match, 2).split(/\\?\|/, 2).map(&:strip)
         target, within = named.to_s.split("#", 2).map(&:strip)
-        return if target.to_s.empty? && within.to_s.empty?
+        target = target.to_s
+        return if target.empty? && within.to_s.empty?
 
-        place(match, target.to_s, within, shown: (shown unless shown.to_s.empty?), style: :wiki)
+        place(match, target, within, shown: (shown unless shown.to_s.empty?), style: :wiki)
       end
 
       # @return [Reference, nil] nil unless it leads to a note or a PDF

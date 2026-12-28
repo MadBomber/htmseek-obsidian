@@ -22,9 +22,9 @@ module Htmseek
         meta, body = Files::FrontMatter.split(note)
         head = Head.of(meta, properties:)
         mask = Mask.of(body)
-        references = Reference.all(body, mask.text)
+        references = Reference.all(body, masked = mask.text)
         title = head.title || File.basename(key, ".*")
-        tags, left_out = Tags.sorted(Tags.of_head(meta) + Tags.inline(mask.text))
+        tags, left_out = Tags.sorted(Tags.of_head(meta) + Tags.inline(masked))
         new(**head.to_h, title:, tags:, left_out:, links: links(references, key, index),
             text: Files::Note.without_heading(Readable.text(body, mask, references), title).strip)
       end
@@ -45,7 +45,8 @@ module Htmseek
       # @return [Array<Linked>] each once; none to the note itself
       def self.links(references, key, index)
         references.filter_map do |reference|
-          to = (index.resolve(reference.target, from: key) unless reference.target.empty?)
+          target = reference.target
+          to = (index.resolve(target, from: key) unless target.empty?)
           Linked.new(to:, kind: reference.embed ? "embed" : "link") if to && to != key
         end.uniq
       end
