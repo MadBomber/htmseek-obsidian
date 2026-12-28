@@ -1,0 +1,14 @@
+# frozen_string_literal: true
+
+# The files are read by what the files plugin reads them with
+require_relative "../../../files/lib/htmseek/files"
+
+module Htmseek
+  # An Obsidian vault: notes in Markdown that lead to each other by wikilinks,
+  # with #tags and front matter. What is here reads a vault and needs nothing of
+  # the core
+  module Obsidian
+  end
+end
+
+require_relative "obsidian/mask"

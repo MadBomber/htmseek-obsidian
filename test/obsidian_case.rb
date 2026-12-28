@@ -1,0 +1,29 @@
+# frozen_string_literal: true
+
+require "minitest/autorun"
+require "fileutils"
+require "tmpdir"
+require_relative "../../../plugins/obsidian/lib/htmseek/obsidian"
+
+# The vault that is kept beside the tests, and one of its own for a test
+module VaultCase
+  FIXTURE = File.join(__dir__, "vault")
+
+  def self.included(test) = test.include(Htmseek::Obsidian)
+
+  def teardown
+    FileUtils.remove_entry(@dir) if @dir
+    super
+  end
+
+  # @return [String] an empty folder, by its real path
+  def dir = @dir ||= File.realpath(Dir.mktmpdir("htmseek-obsidian"))
+
+  # @return [String] the full path of what was written
+  def write(key, content = "Some words.\n")
+    File.join(dir, key).tap do |path|
+      FileUtils.mkdir_p(File.dirname(path))
+      File.binwrite(path, content)
+    end
+  end
+end
