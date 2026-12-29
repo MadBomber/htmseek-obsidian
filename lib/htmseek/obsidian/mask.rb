@@ -49,13 +49,13 @@ module Htmseek
       def self.spans(bytes)
         signs = Signs.new(bytes)
         upto = 0
-        signs.all.filter_map do |sign, at|
+        signs.each.filter_map do |sign, at|
           next if at < upto
 
           span = signs.span(sign, at)
           upto = span[1] if span
           span
-        end
+        end.to_a
       end
 
       # Says line after line whether it is code
@@ -102,17 +102,19 @@ module Htmseek
         end
       end
 
-      # The signs that may open or close something, in their order
+      # The signs that may open or close something, in their order. Of each only the byte it is at
+      # is kept, and one text for all that are written alike: a note may be nothing but signs
       class Signs
-        # @return [Array<Array(String, Integer)>] each sign and the byte it is at
-        attr_reader :all
-
         def initialize(bytes)
           @bytes = bytes
-          @all = []
-          bytes.scan(SIGN) { @all << [ Regexp.last_match(0), Regexp.last_match.byteoffset(0).first ] }
-          @places = @all.group_by(&:first).transform_values { |same| same.map(&:last) }
+          @signs = []
+          @ats = []
+          @places = Hash.new { |places, sign| places[sign] = [] }
+          bytes.scan(SIGN) { note(-Regexp.last_match(0), Regexp.last_match.byteoffset(0).first) }
         end
+
+        # @return [Enumerator] of each sign and the byte it is at
+        def each = @signs.each_with_index.lazy.map { |sign, number| [ sign, @ats[number] ] }
 
         # @return [Array(Integer, Integer, Boolean), nil] what the sign at that place opens
         def span(sign, at)
@@ -124,6 +126,12 @@ module Htmseek
         end
 
         private
+
+        def note(sign, at)
+          @signs << sign
+          @ats << at
+          @places[sign] << at
+        end
 
         # A run of ticks is closed by the next one of the same length in the paragraph
         def code(sign, at)
@@ -138,7 +146,7 @@ module Htmseek
         def escaped?(at) = (0...at).reverse_each.take_while { @bytes.getbyte(it) == "\\".ord }.size.odd?
 
         # @return [Integer, nil] the first place of a sign at or after +from+
-        def after(sign, from) = @places[sign]&.bsearch { it >= from }
+        def after(sign, from) = @places.fetch(sign, nil)&.bsearch { it >= from }
       end
     end
   end

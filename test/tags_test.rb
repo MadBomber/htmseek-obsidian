@@ -22,6 +22,15 @@ class ObsidianTagsTest < Minitest::Test
     assert_equal %w[Projekt 中文 a/b], Tags.kept([ "Projekt", "projekt", "中文", "a/b", "中文", "x" * 200 ])
   end
 
+  def test_empty_levels_are_left_out
+    assert_equal %w[a/b x a c/d], inline("#a//b #/x #a/ #/c///d/ #/ #//")
+    assert_equal %w[a/b x], Tags.of_head({ "tags" => [ "a//b", "/x/", "/", "12//3" ] })
+  end
+
+  def test_a_tag_of_the_head_has_the_letters_of_a_tag_in_the_text
+    assert_equal %w[Größe 中文 a-b_c], Tags.of_head({ "tags" => [ "Größe", "c++", "<b>", "a.b", "中文", "a-b_c", "a:b" ] })
+  end
+
   def test_the_tags_of_the_head
     assert_equal %w[a b/c d], Tags.of_head({ "tags" => "a, #b/c d" })
     assert_equal %w[a b], Tags.of_head({ "tags" => [ "a" ], "tag" => "#b" })

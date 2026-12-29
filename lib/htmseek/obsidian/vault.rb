@@ -13,6 +13,7 @@ module Htmseek
       VERSION = 1
       ENDINGS = %w[md pdf].freeze
       MARK    = ".obsidian"     # the folder that Obsidian keeps in a vault
+      MOST    = 1024 * 1024    # bytes of a note: its signs are looked at one by one
       DRAWING = ".excalidraw.md" # a drawing that is kept as a note
 
       # doubt - why it cannot be read, or nil
@@ -74,7 +75,8 @@ module Htmseek
       # @param key [String]
       # @return [String] the whole text of a note
       def note(key)
-        bytes = @folder.open(key) { |io, _| @reader.bytes(io, key) }
+        bytes = @folder.open(key) { |io, found| io.read(most + 1).to_s unless found.size > most }
+        raise Files::Nothing, "it is larger than #{most.fdiv(1024 * 1024).ceil} MB" if bytes.nil? || bytes.bytesize > most
         text = Files::Decoding.text(bytes)
         raise Files::Nothing, "it is not a text file" if Files::Decoding.binary?(text)
 
@@ -89,6 +91,9 @@ module Htmseek
       end
 
       private
+
+      # @return [Integer] bytes that a note may have: the least of the setting and of what is read of one
+      def most = @most ||= [ @reader.most("a.md"), MOST ].min
 
       def note?(key) = File.extname(key).casecmp?(".md")
 

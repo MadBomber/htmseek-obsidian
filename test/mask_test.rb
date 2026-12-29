@@ -65,4 +65,11 @@ class ObsidianMaskTest < Minitest::Test
 
     assert_operator Process.clock_gettime(Process::CLOCK_MONOTONIC) - started, :<, 3
   end
+
+  def test_of_the_signs_only_their_places_are_kept_and_one_text_for_all_that_are_alike
+    signs = Mask::Signs.new(("` " * 1000).b)
+
+    assert_equal [ 1, 1000 ], [ signs.instance_variable_get(:@signs).uniq(&:object_id).size, signs.each.to_a.size ]
+    assert_equal [ [ "`", 0 ], [ "`", 2 ] ], signs.each.first(2)
+  end
 end

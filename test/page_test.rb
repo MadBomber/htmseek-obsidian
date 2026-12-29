@@ -63,4 +63,12 @@ class ObsidianPageTest < Minitest::Test
 
     assert_operator Process.clock_gettime(Process::CLOCK_MONOTONIC) - started, :<, 10
   end
+
+  def test_the_title_of_the_file_s_name_is_cleaned_as_the_files_plugin_cleans_one
+    assert_equal [ "A b", 300 ], [ page("Body.", key: "a/A\u0007 \t b.md").title, page("Body.", key: "#{"x" * 400}.md").title.length ]
+  end
+
+  def test_an_address_with_a_line_s_end_in_it_is_no_link
+    assert_empty links("[x](a%0Ab.md) [y](a%00b.md)")
+  end
 end

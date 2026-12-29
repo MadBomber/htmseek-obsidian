@@ -78,4 +78,30 @@ class ObsidianIndexTest < Minitest::Test
   def test_a_dot_and_a_slash_mean_beside_the_note
     assert_equal "b/Twin.md", resolve("./Twin", from: "b/x.md")
   end
+
+  def test_a_path_is_written_in_one_way
+    assert_equal [ "a/Twin.md" ] * 3, [ "a//Twin", "a/./Twin", "a/Twin/" ].map { resolve(it) }
+    assert_equal [ "new/Later.md", "Gr\u00F6\u00DFer.md" ], [ resolve("new//./Later"), resolve("Gro\u0308\u00DFer") ]
+  end
+
+  def test_no_key_that_a_folder_would_never_list
+    [ "a\nb", "a\u0000", "a\u200Bb", "a\u202Eb", ".hidden/Note", "a/.git/Note", ".Note", "x" * 600, "a/#{"x" * 253}", "/" ].each { assert_nil resolve(it), it.inspect }
+    assert_equal "#{"x" * 252}.md", resolve("x" * 252)
+  end
+
+  def test_the_same_name_from_the_same_folder_is_looked_for_once
+    first = resolve("Twin", from: "b/x.md")
+    def index.find(*) = raise("looked for again")
+
+    assert_equal [ first, first ], [ resolve("twin", from: "b/y.md"), resolve("Twin", from: "b/x.md") ]
+    assert_raises(RuntimeError) { resolve("Twin", from: "a/x.md") }
+  end
+
+  def test_many_notes_of_one_name_and_many_links_that_find_none
+    index = Index.new((1..10_000).map { "f#{it}/Index.md" })
+    started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+    20.times { |note| 1000.times { index.resolve("nowhere/Index", from: "f1/n#{note}.md") } }
+
+    assert_operator Process.clock_gettime(Process::CLOCK_MONOTONIC) - started, :<, 2
+  end
 end

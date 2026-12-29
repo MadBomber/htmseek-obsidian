@@ -127,8 +127,20 @@ class ObsidianSourceTest < Minitest::Test
   end
 
   def test_a_tag_is_given_as_it_is_written_and_a_sign_in_code_an_address_or_a_heading_is_none
-    write("a.md", "---\ntags: [Projekt/Größe, c++]\n---\n# A #heading-tag\n\n## Part\n\n#shade and `#code` at https://example.org/a#part\n\n```\n#fenced\n```\n[[Other#Heading]] #2026")
+    write("a.md", "---\ntags: [Projekt/Größe, c++, garden//beds/]\n---\n# A #heading-tag\n\n## Part\n\n#shade and `#code` at https://example.org/a#part\n\n```\n#fenced\n```\n[[Other#Heading]] #2026")
 
-    assert_equal %w[Projekt/Größe c++ heading-tag shade], document("a.md").terms.map(&:code)
+    assert_equal %w[Projekt/Größe garden/beds heading-tag shade], document("a.md").terms.map(&:code)
+  end
+
+  def test_a_note_of_more_than_a_megabyte_is_skipped_and_one_of_nothing_but_signs_costs_little
+    write("large.md", "[[Other]] " + ("` " * 524_288))
+    write("signs.md", "%%" * 250_000 + " `" * 250_000)
+    source = source_of
+    started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+
+    assert_equal %w[large.md signs.md], keys(source)
+    assert_equal [ "it is larger than 1 MB", true ], assert_raises(Htmseek::Skip) { document("large.md", source) }.then { [ it.message, it.keep? ] }
+    assert_equal 499_999, document("signs.md", source).text.bytesize, "the comments are gone, the ticks close no code"
+    assert_operator Process.clock_gettime(Process::CLOCK_MONOTONIC) - started, :<, 10
   end
 end

@@ -23,7 +23,7 @@ module Htmseek
         head = Head.of(meta, properties:)
         mask = Mask.of(body)
         references = Reference.all(body, masked = mask.text)
-        title = head.title || File.basename(key, ".*")
+        title = Files::Note.title_of(head.title, nil, File.basename(key))
         tags = Tags.kept(Tags.of_head(meta) + Tags.inline(masked))
         new(**head.to_h, title:, tags:, links: links(references, key, index),
             text: Files::Note.without_heading(Readable.text(body, mask, references), title).strip)
