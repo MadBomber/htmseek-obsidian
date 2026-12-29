@@ -1,0 +1,32 @@
+section: obsidian
+title: Obsidian vaults
+group: Sources
+keys:
+  limit:
+    title: New notes each time
+    type: integer
+    default: 200
+    min: 1
+    max: 10000
+    per_source: true
+    help: New notes taken in one reading. The others come with the next ones.
+  templates:
+    title: Folders of templates
+    type: string
+    default: Templates
+    per_source: true
+    help: "Folders of the vault whose notes are not read, with commas between them, such as Templates, Meta/Snippets. Large and small letters are the same."
+  properties:
+    title: Further properties
+    type: string
+    default: none
+    per_source: true
+    help: "Keys of the notes' properties that the search narrows by, with commas between them, beside status, type, category and project. At most 20; none for no more."
+  largest_mb:
+    title: Largest file, in MB
+    type: integer
+    default: 100
+    min: 1
+    max: 100
+    per_source: true
+    help: Larger files are not read. A note is never read beyond 10 MB.

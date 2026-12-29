@@ -56,7 +56,7 @@ module Htmseek
         return Page.of_file(@reader.read(key)) unless note?(key)
 
         page = Page.from(note(key), key:, index:, properties: @properties)
-        raise Files::Nothing, "no text in it" if page.text.empty?
+        raise Files::Empty, "no text in it" if page.text.empty?
 
         page
       end
