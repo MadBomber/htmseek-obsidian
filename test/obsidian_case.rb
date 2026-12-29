@@ -19,6 +19,11 @@ module VaultCase
   # @return [String] an empty folder, by its real path
   def dir = @dir ||= File.realpath(Dir.mktmpdir("htmseek-obsidian"))
 
+  # The vault that is kept beside the tests lies in the application, which is never read
+  #
+  # @return [String] a copy of it
+  def fixture = @fixture ||= File.join(dir, "fixture").tap { FileUtils.cp_r(FIXTURE, it) }
+
   # @return [String] the full path of what was written
   def write(key, content = "Some words.\n")
     File.join(dir, key).tap do |path|

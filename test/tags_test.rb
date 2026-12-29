@@ -18,22 +18,8 @@ class ObsidianTagsTest < Minitest::Test
       .each { assert_empty inline(it), it }
   end
 
-  def test_folding
-    {
-      "Projekt/Größe" => "projekt:grosse", "tag" => "tag", "a_b/C-d" => "a-b:c-d", "Søren/Łódź/æ" => "soren:lodz:ae",
-      "café" => "cafe", "projekt/中文" => "projekt", "projekt//x/" => "projekt:x", "--x--" => "x"
-    }.each { |name, path| assert_equal path, Tags.fold(name), name }
-  end
-
-  def test_a_tag_that_folds_to_nothing
-    [ "中文", "中文/notes", "🌱", "_", "-/-" ].each { assert_nil Tags.fold(it), it }
-  end
-
-  def test_each_once_as_first_written_and_what_is_left_out
-    kept, left = Tags.sorted([ "Projekt", "projekt", "中文", "a/b", "中文", "x" * 200 ])
-
-    assert_equal %w[Projekt a/b], kept
-    assert_equal %w[中文], left
+  def test_each_once_as_first_written
+    assert_equal %w[Projekt 中文 a/b], Tags.kept([ "Projekt", "projekt", "中文", "a/b", "中文", "x" * 200 ])
   end
 
   def test_the_tags_of_the_head
@@ -43,6 +29,6 @@ class ObsidianTagsTest < Minitest::Test
   end
 
   def test_no_more_than_the_most
-    assert_equal Tags::MOST, Tags.sorted((1..500).map { "t#{it}" }).first.size
+    assert_equal Tags::MOST, Tags.kept((1..500).map { "t#{it}" }).size
   end
 end

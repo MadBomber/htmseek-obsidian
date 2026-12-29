@@ -1,1 +1,1 @@
-[[../Index]] and [[/etc/passwd]] stay words.
+[[../../../Index]] and [[/etc/passwd]] stay words.

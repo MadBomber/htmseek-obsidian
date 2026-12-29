@@ -12,35 +12,41 @@ module Htmseek
       # Raised when the same note would be read in another way than before
       VERSION = 1
       ENDINGS = %w[md pdf].freeze
+      MARK    = ".obsidian"     # the folder that Obsidian keeps in a vault
       DRAWING = ".excalidraw.md" # a drawing that is kept as a note
-      MEMO    = 2048             # bytes of what may be written down about a note
 
-      # memo  - the names a note links to, to be given back at the next listing; or nil
       # doubt - why it cannot be read, or nil
-      Listed = Data.define(:key, :stamp, :memo, :doubt)
-      # complete - false when files may be missing
-      Listing = Data.define(:files, :complete)
+      Listed = Data.define(:key, :stamp, :doubt)
+      # complete, held - as Files::Folder::Walk has them
+      Listing = Data.define(:files, :complete, :held)
 
       # @param path [String] of the vault
       # @param templates [String] folders below it that are left out, with commas between them
       # @param properties [String] further keys of the front matter, likewise
       # @param pdftotext [Files::Pdftotext] or what stands in for it
-      def initialize(path, templates: "", properties: "", pdftotext: Files::Pdftotext.new)
+      # @param largest [Integer] bytes; a larger file is not read
+      def initialize(path, templates: "", properties: "", pdftotext: Files::Pdftotext.new, largest: Files::Reader::LARGEST)
         @folder     = Files::Folder.new(path, endings: ENDINGS)
-        @reader     = Files::Reader.new(@folder, pdftotext:)
+        @reader     = Files::Reader.new(@folder, pdftotext:, largest:)
         @templates  = templates.to_s.split(",").map { Index.fold(it.strip.gsub(%r{\A/+|/+\z}, "")) }.reject(&:empty?)
         @properties = Head.keys(properties)
       end
 
-      # @param known [Hash] key => the memo of the listing before
+      # Every note is opened for it: where its links lead is part of its stamp, and the core
+      # keeps nothing else of a note between two readings
+      #
       # @return [Listing] the newest first
       # @raise [Files::NoFolder]
-      def listing(known: {})
+      def listing
         walk = @folder.walk
         found = walk.files.select { |file| kept?(file.key) }
         index = Index.new(found.map(&:key))
-        Listing.new(files: found.map { listed(it, index, known[it.key]) }, complete: walk.complete)
+        Listing.new(files: found.map { listed(it, index) }, complete: walk.complete, held: walk.held)
       end
+
+      # @return [Boolean] whether Obsidian has opened this folder as a vault
+      # @raise [Files::NoFolder]
+      def vault? = File.directory?(File.join(@folder.root, MARK))
 
       # @param key [String]
       # @return [Page]
@@ -87,28 +93,13 @@ module Htmseek
       def note?(key) = File.extname(key).casecmp?(".md")
 
       # @return [Listed]
-      def listed(found, index, memo)
+      def listed(found, index)
         key = found.key
         base = "#{@reader.stamp(**found.to_h)}:o#{VERSION}"
         doubt = found.doubt
-        return Listed.new(key:, stamp: base, memo: nil, doubt:) if doubt || !note?(key)
+        return Listed.new(key:, stamp: base, doubt:) if doubt || !note?(key)
 
-        targets = remembered(memo, base) || links_in(key)
-        Listed.new(key:, stamp: "#{base}:#{digest(targets, key, index)}", memo: written_down(base, targets), doubt: nil)
-      end
-
-      # @return [Array<String>, nil] the names that were written down of the note as it is now
-      def remembered(memo, base)
-        case (memo.values_at("s", "t") if memo.is_a?(Hash))
-        in [ ^base, Array => targets ] then targets if targets.all?(String)
-        else nil
-        end
-      end
-
-      # @return [Hash, nil] nil when it would be too much
-      def written_down(base, targets)
-        memo = { "s" => base, "t" => targets }
-        memo if JSON.generate(memo).bytesize <= MEMO
+        Listed.new(key:, stamp: "#{base}:#{digest(links_in(key), key, index)}", doubt: nil)
       end
 
       # Of where the names lead, and of what else would have the note read differently

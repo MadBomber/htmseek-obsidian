@@ -18,7 +18,8 @@ class ObsidianPageTest < Minitest::Test
   end
 
   def test_no_link_to_itself_to_a_picture_or_out_of_the_vault
-    assert_empty links("[[Note]] [[#Here]] ![[x.png]] [[../Moss]] [[/etc/passwd]] ![[../../x]] [x](../Moss.md)")
+    assert_empty links("[[Note]] [[#Here]] ![[x.png]] [[/etc/passwd]] ![[../../x]] [x](../../Moss.md)")
+    assert_equal [ [ "Moss.md", "link" ] ], links("[[../Moss]] [x](../Moss.md)")
   end
 
   def test_the_head_is_no_part_of_the_text_and_holds_no_links_or_tags
@@ -37,8 +38,7 @@ class ObsidianPageTest < Minitest::Test
   def test_tags_of_head_and_text_once_each
     read = page("---\ntags: Projekt\n---\n#projekt #a/b #中文 #123")
 
-    assert_equal %w[Projekt a/b], read.tags
-    assert_equal %w[中文], read.left_out
+    assert_equal %w[Projekt a/b 中文], read.tags
   end
 
   def test_the_text_is_written_as_it_is_read

@@ -60,7 +60,15 @@ class ObsidianIndexTest < Minitest::Test
   end
 
   def test_no_path_out_of_the_vault
-    [ "../Note", "a/../Note", "/etc/passwd", "/Note", "a/./../b", "C:\\x", "a\\b", "~/x", "a\0b" ].each { assert_nil resolve(it), it }
+    [ "../Note", "a/../../Note", "/etc/passwd", "/Note", "a/./../../b", "C:\\x", "a\\b", "~/x", "a\0b" ].each { assert_nil resolve(it), it }
+  end
+
+  def test_a_path_that_goes_up_is_counted_from_the_note
+    assert_equal "Note.md", resolve("../Note", from: "work/x.md")
+    assert_equal "a/Twin.md", resolve("../a/Twin.md", from: "b/x.md")
+    assert_equal "work/plans/Later.md", resolve("../plans/Later", from: "work/deep/x.md")
+    assert_nil resolve("../../Note", from: "work/x.md")
+    assert_nil resolve("../picture.png", from: "work/x.md")
   end
 
   def test_what_is_no_document

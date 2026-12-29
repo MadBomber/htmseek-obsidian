@@ -16,7 +16,7 @@ class ObsidianVaultTest < Minitest::Test
     "Kitchen/Index.md", "attachments/seed list.pdf", "Über uns/Größe.md", "中文/笔记.md"
   ].freeze
 
-  def vault(path = FIXTURE, **options) = Vault.new(path, pdftotext: Pdf.new, templates: "Templates", **options)
+  def vault(path = fixture, **options) = Vault.new(path, pdftotext: Pdf.new, templates: "Templates", **options)
 
   def keys(listing) = listing.files.map(&:key).sort
 
@@ -37,8 +37,7 @@ class ObsidianVaultTest < Minitest::Test
     assert_equal [ [ "Garden/Ferns.md", "link" ], [ "Kitchen/Index.md", "link" ], [ "Über uns/Größe.md", "link" ],
                    [ "中文/笔记.md", "link" ], [ "Garden/Planting plan.md", "link" ], [ "attachments/seed list.pdf", "embed" ],
                    [ "Garden/Ferns.md", "embed" ], [ "Not yet written.md", "link" ] ], page.links.map(&:to_a)
-    assert_equal %w[garden Projekt/Größe], page.tags
-    assert_equal %w[中文], page.left_out
+    assert_equal %w[garden Projekt/Größe 中文], page.tags
     assert_equal [ "Ann Lee" ], page.authors
     assert_equal [ "status: growing" ], page.properties
     assert_includes page.text, "The ferns and the kitchen, Größe, 笔记 > Seeds and [the plan]".sub("[the plan]", "the plan")
@@ -85,7 +84,7 @@ class ObsidianVaultTest < Minitest::Test
     write("Gro\u0308ße.md")
     write("a.md", "[[Größe]]")
 
-    assert_equal [ "Gro\u0308ße.md" ], vault(dir).read("a.md").links.map(&:to)
+    assert_equal [ "Größe.md" ], vault(dir).read("a.md").links.map(&:to), "by the composed name that the folder lists"
   end
 
   def test_the_stamp_stays_until_a_name_leads_elsewhere
@@ -111,27 +110,18 @@ class ObsidianVaultTest < Minitest::Test
     refute_equal before, stamps(vault(dir))["a.md"]
   end
 
-  def test_what_was_written_down_saves_reading_a_note_again
-    write("a.md", "[[Later]]")
-    first = vault(dir).listing.files.first
-    known = { "a.md" => first.memo }
-    again = vault(dir).tap { |vault| def vault.links_in(_key) = raise("read again") }
+  def test_a_folder_is_a_vault_when_obsidian_keeps_its_own_folder_there
+    write("a.md")
 
-    assert_equal first, again.listing(known:).files.first
+    assert_predicate vault, :vault?
+    refute_predicate vault(dir), :vault?
   end
 
-  def test_what_was_written_down_is_of_no_use_once_the_note_has_changed
-    write("a.md", "[[One]]")
-    known = { "a.md" => vault(dir).listing.files.first.memo }
-    write("a.md", "[[One]] [[Two]]")
+  def test_a_path_that_goes_up_counts_while_it_stays_in_the_vault
+    write("garden/deep/a.md", "[[../Ferns]] [up](../../Top.md) [[../../../etc/passwd]] [out](../../../../x.md)")
+    write("garden/Ferns.md")
 
-    assert_equal %w[One Two], vault(dir).listing(known:).files.first.memo["t"]
-  end
-
-  def test_a_memo_stays_small_or_is_none
-    write("a.md", (1..400).map { "[[A rather long name of a note #{it}]]" }.join(" "))
-
-    assert_nil vault(dir).listing.files.first.memo
+    assert_equal [ "garden/Ferns.md", "Top.md" ], vault(dir).read("garden/deep/a.md").links.map(&:to)
   end
 
   def test_a_file_that_may_not_be_read_is_in_doubt

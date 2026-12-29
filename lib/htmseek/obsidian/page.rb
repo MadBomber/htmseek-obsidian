@@ -6,8 +6,8 @@ module Htmseek
     #
     # text     - as it is read, without front matter
     # links    - Array of Linked
-    # tags     - as written, without "#"; left_out - those of which nothing can be stored
-    class Page < Data.define(:title, :date, :created, :authors, :aliases, :properties, :tags, :left_out, :links, :text)
+    # tags     - as written, without "#"
+    class Page < Data.define(:title, :date, :created, :authors, :aliases, :properties, :tags, :links, :text)
       # to - the key of the other document; kind - "link" or "embed"
       Linked = Data.define(:to, :kind) do
         def to_a = [ to, kind ]
@@ -24,8 +24,8 @@ module Htmseek
         mask = Mask.of(body)
         references = Reference.all(body, masked = mask.text)
         title = head.title || File.basename(key, ".*")
-        tags, left_out = Tags.sorted(Tags.of_head(meta) + Tags.inline(masked))
-        new(**head.to_h, title:, tags:, left_out:, links: links(references, key, index),
+        tags = Tags.kept(Tags.of_head(meta) + Tags.inline(masked))
+        new(**head.to_h, title:, tags:, links: links(references, key, index),
             text: Files::Note.without_heading(Readable.text(body, mask, references), title).strip)
       end
 
@@ -33,7 +33,7 @@ module Htmseek
       # @return [Page]
       def self.of_file(note)
         new(title: note.title, date: note.date, created: nil, authors: note.authors, aliases: [], properties: [],
-            tags: [], left_out: [], links: [], text: note.body)
+            tags: [], links: [], text: note.body)
       end
 
       # @return [Array<String>] the names that a note links to, each once

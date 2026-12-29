@@ -12,6 +12,21 @@ module Htmseek
       # What leads out of the vault, or is no path of one
       OUTSIDE = %r{\A[/~]|\\|\0|\A[a-z]:|(?:\A|/)\.\.(?:/|\z)}i
 
+      # A path that goes up
+      UP = %r{(?:\A|/)\.\.(?:/|\z)}
+
+      # @param path [String] with "." and ".." in it
+      # @return [String, nil] without them; nil: it leads out of the vault
+      def self.tidy(path)
+        path.split("/").each_with_object([]) do |part, kept|
+          next if part.empty? || part == "."
+          next kept << part unless part == ".."
+          return nil if kept.empty?
+
+          kept.pop
+        end.join("/")
+      end
+
       # @return [String] as names are compared
       def self.fold(path) = path.unicode_normalize(:nfc).downcase
 
@@ -34,6 +49,8 @@ module Htmseek
       # @param from [String] the key of the note it is written in
       # @return [String, nil] a key; nil: it leads to no document
       def resolve(target, from:)
+        return upward(target, folder_of(from)) if target.match?(UP)
+
         beside = target.start_with?("./")
         path = Index.path_of(target.delete_prefix("./"))
         return unless path
@@ -44,6 +61,12 @@ module Htmseek
       end
 
       private
+
+      # @return [String, nil] where a path with ".." leads from that folder, if it stays in the vault
+      def upward(target, folder)
+        path = Index.tidy("#{folder}#{target}")&.then { Index.path_of(it) }
+        path && (@paths[Index.fold(path)] || path)
+      end
 
       # @return [String] "" for the top, else with "/" at its end
       def folder_of(key) = key.rindex("/").then { it ? key[0..it] : "" }
