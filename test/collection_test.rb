@@ -68,7 +68,7 @@ class ObsidianCollectionTest < ActiveSupport::TestCase
 
     counts = set.counts
     assert_equal({ "Garden" => 2, "Kitchen" => 2, "Website" => 1 }, counts.facets.find { it.of == "facet.source" }.values.to_h { [ it.text, it.count ] })
-    assert_equal({ "status: draft" => 1, "status: growing" => 1 }, counts.facets.find { it.of == "facet.property" }.values.to_h { [ it.text, it.count ] })
+    assert_equal({ "status: draft" => 1, "status: growing" => 1, "none" => 2 }, counts.facets.find { it.of == "facet.property" }.values.to_h { [ it.text, it.count ] })
     assert_equal({ "shade" => 2, "food" => 1 }, counts.terms.find { it.label == "Obsidian tags" }.values.to_h { [ it.text, it.count ] })
   end
 
