@@ -7,7 +7,7 @@ require_relative "../../support/alone"
 class ObsidianNeedsTest < Minitest::Test
   def test_without_the_files_plugin_the_application_does_not_start_and_says_what_to_install
     assert_equal "refused: htmseek-obsidian needs the plugin files, which is not installed. " \
-                 "Install htmseek-files where HTMSEEK_PLUGINS looks (plugins/ unless it is set), or take htmseek-obsidian out.",
+                 "Install htmseek-files (docs/managing/plugins.md says how), or take htmseek-obsidian out.",
                  Alone.start("plugins/obsidian")
   end
 
