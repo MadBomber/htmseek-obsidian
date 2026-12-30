@@ -3,6 +3,9 @@
 require "minitest/autorun"
 require "fileutils"
 require "tmpdir"
+# By itself this test has no plugins loaded: the library of the files plugin, which a vault is read
+# with, is found as Htmseek::Plugins.load lets it be found (and as a gem will)
+$LOAD_PATH.push(File.expand_path("../../../plugins/files/lib", __dir__)).uniq!
 require_relative "../../../plugins/obsidian/lib/htmseek/obsidian"
 
 # The vault that is kept beside the tests, and one of its own for a test
