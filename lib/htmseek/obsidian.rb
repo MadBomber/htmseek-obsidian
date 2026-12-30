@@ -1,7 +1,8 @@
 # frozen_string_literal: true
 
-# The files are read by what the files plugin reads them with
-require_relative "../../../files/lib/htmseek/files"
+# The files are read by what the files plugin reads them with: its library, by its name. The
+# registration says that it is needed (lib/htmseek-obsidian.rb)
+require "htmseek/files"
 
 module Htmseek
   # An Obsidian vault: notes in Markdown that lead to each other by wikilinks,
