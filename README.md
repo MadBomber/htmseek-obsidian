@@ -67,6 +67,13 @@ HTMSEEK_APP=../htmseek rake rubocop    # HTMseek's RuboCop, in its style
 
 htmseek-files is taken from HTMseek's bundle, at the revision that its `Gemfile.lock` names. This repository's own `Gemfile` names it too, by its repository, for whoever runs `bundle install` here; the tests do not use that bundle.
 
+To run this plugin's own tests with a checkout of htmseek-files instead, put its `lib` folder first where Ruby looks and start the tests directly. The rake tasks cannot: they load HTMseek, with htmseek-files as its bundle has it.
+
+```sh
+cd ../htmseek
+RUBYLIB=$PWD/lib:$PWD/../htmseek-files/lib bin/rails test ../htmseek-obsidian/test
+```
+
 `rake test:set` needs HTMseek's test database. Set it up once, as HTMseek's README says, with a service name of your own so that no real data is touched:
 
 ```sh

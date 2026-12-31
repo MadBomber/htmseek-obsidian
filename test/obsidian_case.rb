@@ -5,7 +5,7 @@ require "fileutils"
 require "tmpdir"
 # The library of the files plugin, which a vault is read with, is required by its name. A test that needs no Rails
 # has no plugins loaded: Ruby finds the library because htmseek-files is a gem of the application's bundle, or in
-# the lib folder of a checkout of it that RUBYLIB names (README.md, "Tests")
+# the lib folder of a checkout of it that RUBYLIB names before (README.md, "Tests")
 require_relative "../lib/htmseek/obsidian"
 
 # The vault that is kept beside the tests, and one of its own for a test
