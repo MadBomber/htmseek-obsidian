@@ -26,7 +26,7 @@ Gem::Specification.new do |spec|
   # test/ is in it, with the vault that is no Ruby and its folders whose names begin with a dot: the application's
   # own tests of a vault in a collection use test/obsidian_case.rb, and the tests that go with the gem read test/vault
   spec.files = Dir.chdir(__dir__) do
-    Dir.glob(%w[lib/**/*.rb config/**/*.yml test/**/* README.md CHANGELOG.md LICENSE], File::FNM_DOTMATCH).select { File.file?(it) }
+    Dir.glob(%w[lib/**/*.rb config/**/*.yml test/**/* docs/manual.md README.md CHANGELOG.md LICENSE], File::FNM_DOTMATCH).select { File.file?(it) }
   end
   spec.require_paths = [ "lib" ]
 

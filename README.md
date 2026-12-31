@@ -11,6 +11,8 @@ With this plugin a collection can have a vault of [Obsidian](https://obsidian.md
 
 `.obsidian`, `.trash`, the folders of templates, canvases, attachments and drawings of Excalidraw are left out. A link leads only to a note of the same vault. How to attach a vault, and what to be careful with, is in HTMseek's manual, under *Managing > Obsidian vaults*.
 
+What you see of it in HTMseek, and what of Obsidian's syntax is understood, is in [the manual of this plugin](docs/manual.md).
+
 ## What it needs
 
 - **[htmseek-files](https://github.com/MadBomber/htmseek-files)**, the plugin for folders. A vault is read with its library, `Htmseek::Files`, so what that plugin says about which folders may be read (`HTMSEEK_FILES_ROOTS`), about sizes and about PDF files holds here too. The gemspec names it as a dependency, and the plugin declares it to HTMseek (`plugin.needs "files"`): HTMseek does not start with this plugin and without that one, and says what to install.
@@ -98,7 +100,7 @@ CI checks HTMseek out at `develop` beside this repository and runs the same thre
 
 ## Changing it
 
-HTMseek's `Gemfile.lock` names one revision of this gem; `main` may be ahead of it. A change that needs a change of HTMseek too is proved by starting CI by hand against HTMseek's branch, and is merged here first. HTMseek's manual says how, under *Writing plugins > A plugin as a gem*.
+HTMseek's `Gemfile.lock` names one revision of this gem; `main` may be ahead of it. A change that needs a change of HTMseek too is proved by starting CI by hand against HTMseek's branch, and is merged here first. HTMseek's manual says how, under *Writing a plugin > The gem*.
 
 A change that needs a change of htmseek-files goes the same way with one step more: htmseek-files is merged first, then HTMseek takes its new revision (`bundle update htmseek-files`), then this gem.
 
@@ -107,7 +109,7 @@ Raise `Htmseek::Obsidian::VERSION` when a change lets the plugin read notes that
 ## Releasing
 
 Nothing is released yet. A release is `asgard release` in the owner's workspace, on `main`: every quality gate, the package in `pkg/`, the tag `v<version>`, and the push to rubygems.org. `htmseek-files` is released before it, as this gem depends on it.
-HTMseek's manual has the whole procedure and what HTMseek's `Gemfile` does afterwards, under *Writing plugins > Releasing a plugin gem*.
+HTMseek's manual has the whole procedure and what HTMseek's `Gemfile` does afterwards, under *Writing a plugin > The gem*.
 
 ## Licence
 

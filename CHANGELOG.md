@@ -7,3 +7,4 @@
 - It depends on the gem `htmseek-files`, whose library it reads a vault with. Until now that was the folder `plugins/files` beside it.
 - `Htmseek::Obsidian::VERSION`.
 - `test/names_test.rb`: the plugin and its tests name nothing of the application that is not public.
+- `docs/manual.md`: what the plugin adds to HTMseek, for those who use it. It is in the package.
