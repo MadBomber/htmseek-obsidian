@@ -29,4 +29,4 @@ keys:
     min: 1
     max: 100
     per_source: true
-    help: Larger files are not read. A note is never read beyond 10 MB.
+    help: Larger files are not read. A note is never read beyond 1 MB.

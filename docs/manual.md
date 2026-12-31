@@ -78,7 +78,7 @@ Each file is one document. A note that is renamed or moved is one deleted docume
 | Of a document | Comes from |
 |---|---|
 | Title | `title` of the properties, else the name of the file without `.md`. A heading in the note does not become the title. A first line that is a heading and says the title is left out of the text. |
-| Date | `date` of the properties, else `created`. |
+| Date | `date` of the properties, else `created`. A value with a time of day and no time zone is taken as UTC, and its day is the day in the time zone of the server. So it can be a day off from what you wrote. |
 | Author | `author` or `authors`, one name or a list. |
 | Text | The note without its properties, with the changes described under **The text of a note**. |
 
@@ -103,13 +103,13 @@ tags: [garden/shade]
 | **Author** | a list beside the results to narrow by, and the drawer | `author` or `authors` |
 | **Folder** | a list beside the results to narrow by, and the drawer | the folder of the note below the top of the vault; a note at the top has none |
 | **Also called** | the drawer | `aliases` or `alias` |
-| **Created** | the drawer | `created`, a date |
+| **Created** | the drawer | `created`, a date. With a time of day and no time zone it can be a day off, as said above |
 
 The lists are offered in a collection that has a vault for a source.
 
-Keys may be written in large or small letters. A value is a text, a number or a date. It is cut at 200 characters, and of a list the first 20 values are taken. `[[Name]]` in a value reads as *Name*.
+Keys may be written in large or small letters. A value is a text, a number or a date. A choice of **Property** is cut at 200 characters, its key and the colon included. Of a list the first 20 values are taken. `[[Name]]` in a value reads as *Name*.
 
-The properties are not read at all, and stay in the text of the note, when they are not keys and values in valid YAML, are larger than 64 KB, or use YAML's references (`*name`). Such a note has no title, date, author, tags or properties from its head.
+The properties are not read at all, and stay in the text of the note, when they are not keys and values in valid YAML, are larger than 64 KB, use YAML's references (`*name`), or hold a value that YAML reads as a symbol, such as `icon: :star`. Such a note has no title, date, author, tags or properties from its head. Put quotes around such a value: `icon: ":star"`.
 
 ## Tags
 
@@ -118,6 +118,7 @@ The `#tags` in the text of a note and the `tags` (or `tag`) of its properties ar
 What counts as a tag in the text:
 
 - a `#` at the start of a line or after a blank, followed by letters, digits, `_`, `-`, `/` or emoji;
+- a `#` right after a link, without a blank: `[[Note]]#garden` has the tag `garden`;
 - also among the words of a heading: `# Plans for #garden` has the tag `garden`.
 
 What does not:
@@ -161,7 +162,7 @@ What is no link:
 - a path that leaves the vault, or begins with `/` or `~`;
 - a name with a part that begins with a dot or is longer than 255 bytes.
 
-A link to a note that does not exist yet is kept, and leads there once the note exists. Of one note the first 1,000 links are kept.
+A link to a note that does not exist yet is kept, and leads there once the note exists. Of one note the first 1,000 links are kept. The count is of what is written like a link, wikilinks and Markdown links each by themselves, before those that are no links to a document are dropped. So a note with more than 1,000 links to web addresses can lose links to notes that come after them.
 
 A link leads only to a document of the same vault. With two vaults in one collection, no link goes from a note of one to a note of the other.
 
@@ -188,7 +189,7 @@ Code stays as it is. The drawer draws the text as Markdown, and the passage unde
 - **Headings and blocks are not places.** `[[Note#Heading]]` leads to the note.
 - **Obsidian's settings are not read.** The folder of templates, the folder of attachments and the way Obsidian writes new links have no effect. Names are always found in the order given above.
 - **Only the head gives properties.** A line such as `status:: draft` in the text is text.
-- **Callouts, highlights (`==words==`), footnotes, formulas, queries and tasks** are not treated in any way of their own. They stay in the text as they are written.
+- **Callouts, highlights (`==words==`), footnotes, formulas, queries and tasks** are not treated in any way of their own. They stay in the text as they are written. One exception: a `^` with letters or digits at the end of a line, after a blank, is taken for the name of a block and removed, also inside a formula.
 - **Canvases, bases and Excalidraw drawings** give no documents.
 - **Addresses that begin with `obsidian:`** stay in the text as they are written and are no links.
 - A wikilink with a line end or a square bracket inside it, or with more than 500 characters between the brackets, is not read as one.
@@ -199,7 +200,7 @@ A reading needs no network. It walks through the whole vault and **opens every n
 
 One reading takes the newest new notes, up to **New documents each time, at most**. With the defaults that is 200 notes every hour, so a vault of 2,000 notes is stored after ten readings, if nothing else limits them. Choose a shorter time under **Read it**, or a higher number, to have it sooner.
 
-A note is read again when its size or its time of change differs, and also when one of its links leads to another note than before. So when you rename a note, every note that links to it is read again once.
+A note is read again when its size or its time of change differs, and also when one of its links leads to another note than before. So when you rename a note, the notes that link to it are read again once. A link beyond the first 1,000 of a note is not looked at for this.
 
 HTMseek itself limits one reading in time and in megabytes of text, and the models then read each stored document step by step. Both are the same for every source: see HTMseek's manual.
 
@@ -221,7 +222,6 @@ A note that has lost its text counts as deleted. A folder that you rename takes 
 
 ## Known gaps
 
-- The line under **Largest file, in MB** says *A note is never read beyond 10 MB.* The limit of a note is 1 MB.
 - A part of a vault cannot be attached as a vault, and single folders cannot be left out except as folders of templates.
 - Files ending in `.markdown` or `.txt` in a vault are not read.
 - A note has a date only from `date` or `created`. The time of change of the file is not used.
