@@ -86,10 +86,10 @@ One file by itself:
 
 ```sh
 cd ../htmseek
-bundle exec ruby -Ilib -Itest ../htmseek-obsidian/test/vault_test.rb
+bundle exec ruby -Ilib ../htmseek-obsidian/test/vault_test.rb
 ```
 
-The tests read `test/vault`, a made-up vault, and vaults of their own below the system's temporary folder. `test/needs_test.rb` starts HTMseek's plugin loader in a process of its own, with this plugin alone and with htmseek-files beside it.
+The tests read `test/vault`, a made-up vault, and vaults of their own below the system's temporary folder. That HTMseek does not start with this plugin and without htmseek-files is tested in HTMseek, with this plugin installed (`test/plugins/installed/obsidian` there).
 
 CI checks HTMseek out at `develop` beside this repository and runs the three tasks, the second without HTMseek's tests in a browser (`HTMSEEK_BROWSER_TESTS=no`): its Graph tab needs WebGL, which the runner does not have. It runs for every pull request and every push to `main`, once a week, and when it is started by hand, then against any branch of HTMseek (`htmseek_ref`).
 
