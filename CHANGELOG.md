@@ -1,10 +1,12 @@
 # Changelog
 
-## 0.1.0 (not released)
+## 0.4.0 (not released)
 
+- The number follows HTMseek's: a plugin has the first two numbers of the HTMseek it is made for, 0.4, which HTMseek has from the htm gem that it is built on. HTMseek does not start with a plugin of another 0.x. The third number is the plugin's own. There was no 0.1.0 to 0.3.x of this gem.
 - The Obsidian plugin of HTMseek as a gem of its own. Until now it was the folder `plugins/obsidian` of the application; its history is kept here.
 - What it does is unchanged: the notes of a vault on the server, read as documents of a collection, with their links, tags and properties.
 - It depends on the gem `htmseek-files`, whose library it reads a vault with. Until now that was the folder `plugins/files` beside it.
 - `Htmseek::Obsidian::VERSION`.
 - `test/names_test.rb`: the plugin and its tests name nothing of the application that is not public.
+- For those who have the plugin from before: with the new number, each source asks once more, at its next reading, for what it could not take before.
 - `docs/manual.md`: what the plugin adds to HTMseek, for those who use it. It is in the package.

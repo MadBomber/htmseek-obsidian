@@ -16,7 +16,7 @@ What you see of it in HTMseek, and what of Obsidian's syntax is understood, is i
 ## What it needs
 
 - **[htmseek-files](https://github.com/MadBomber/htmseek-files)**, the plugin for folders. A vault is read with its library, `Htmseek::Files`, so what that plugin says about which folders may be read (`HTMSEEK_FILES_ROOTS`), about sizes and about PDF files holds here too. The gemspec names it as a dependency, and the plugin declares it to HTMseek (`plugin.needs "files"`): HTMseek does not start with this plugin and without that one, and says what to install.
-- **HTMseek.** It is an application and no gem, so this gem cannot name it as a dependency. Version 0.1.0 is built against HTMseek's branch `develop` as of 2026-12-30, the state in which the plugins became gems. It uses only what HTMseek's guide lists as public (`docs/writing-plugins/api.md` there), and `test/names_test.rb` holds it to that.
+- **HTMseek.** It is an application and no gem, so this gem cannot name it as a dependency. Its version says which: the first two numbers are HTMseek's, so 0.4.x is for HTMseek 0.4, and HTMseek does not start with a plugin of another 0.x. The third number is this gem's own. Version 0.4.0 is built against HTMseek's branch `develop` as of 2026-12-30, the state in which the plugins became gems. It uses only what HTMseek's guide lists as public (`docs/writing-plugins/api.md` there), and `test/names_test.rb` holds it to that.
 - Ruby 4.1 or later, as HTMseek does.
 
 ## Installing

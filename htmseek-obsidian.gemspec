@@ -31,5 +31,5 @@ Gem::Specification.new do |spec|
   spec.require_paths = [ "lib" ]
 
   # The vault is read with its library, Htmseek::Files; the registration says the same to HTMseek (plugin.needs)
-  spec.add_dependency "htmseek-files", ">= 0.1.0"
+  spec.add_dependency "htmseek-files", "~> 0.4.0"
 end

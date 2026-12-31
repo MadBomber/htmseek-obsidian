@@ -203,6 +203,8 @@ A note is read again when its size or its time of change differs, and also when 
 
 HTMseek itself limits one reading in time and in megabytes of text, and the models then read each stored document step by step. Both are the same for every source: see HTMseek's manual.
 
+**After an update of the plugin.** After an update that brings another version of the plugin, each source of this kind asks once more, at its next reading, for what it could not take before.
+
 ## Changed and deleted notes
 
 A vault starts with these choices: a changed note **replaces** its old text, and a deleted note is **forgotten**. You can choose otherwise for one source, or for all vaults in the settings. HTMseek's manual says what each choice does, and when it asks before it forgets many documents at once.
