@@ -3,6 +3,7 @@
 # The files are read by what the files plugin reads them with: its library, by its name. The
 # registration says that it is needed (lib/htmseek-obsidian.rb)
 require "htmseek/files"
+require_relative "obsidian/version"
 
 module Htmseek
   # An Obsidian vault: notes in Markdown that lead to each other by wikilinks,

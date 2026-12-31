@@ -2,12 +2,12 @@
 
 require "webmock/minitest"
 require_relative "obsidian_case"
-require_relative "../../../lib/htmseek/contracts"
-require_relative "../../../plugins/obsidian/lib/htmseek-obsidian"
+require "htmseek/contracts" # of the application: its lib folder is where Ruby looks, see README.md
+require_relative "../lib/htmseek-obsidian"
 
 # A source of the test's own vault
 module VaultSourceCase
-  SETTINGS = File.join(__dir__, "../../../plugins/obsidian/config/settings.yml")
+  SETTINGS = File.join(__dir__, "../config/settings.yml")
 
   def self.included(test) = test.include(VaultCase)
 

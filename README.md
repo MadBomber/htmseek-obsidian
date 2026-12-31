@@ -1,0 +1,99 @@
+# htmseek-obsidian
+
+Obsidian vaults as a source for [HTMseek](https://github.com/MadBomber/htmseek), a Rails application that reads documents into an [HTM](https://github.com/MadBomber/htm) memory and lets you search them.
+
+With this plugin a collection can have a vault of [Obsidian](https://obsidian.md) as a source. An administrator gives the full path of the folder that Obsidian opens, the one that holds `.obsidian`, on the computer that runs HTMseek. Its notes are read:
+
+- every file ending in `.md`, and the PDF files, in the vault and all folders below it;
+- with the links between them: `[[Note]]`, `[[Note|words]]`, `[[Note#Heading]]`, the embed `![[Note]]` and Markdown links to a note, found as Obsidian finds a name;
+- with their `#tags` and the `tags` of their properties, as tags of the document;
+- with their properties, which the search narrows by: `status`, `type`, `category`, `project` and those you name, the author and the folder.
+
+`.obsidian`, `.trash`, the folders of templates, canvases, attachments and drawings of Excalidraw are left out. A link leads only to a note of the same vault. How to attach a vault, and what to be careful with, is in HTMseek's manual, under *Managing > Obsidian vaults*.
+
+## What it needs
+
+- **[htmseek-files](https://github.com/MadBomber/htmseek-files)**, the plugin for folders. A vault is read with its library, `Htmseek::Files`, so what that plugin says about which folders may be read (`HTMSEEK_FILES_ROOTS`), about sizes and about PDF files holds here too. The gemspec names it as a dependency, and the plugin declares it to HTMseek (`plugin.needs "files"`): HTMseek does not start with this plugin and without that one, and says what to install.
+- **HTMseek.** It is an application and no gem, so this gem cannot name it as a dependency. Version 0.1.0 is built against HTMseek's branch `develop` as of 2026-12-30, the state in which the plugins became gems. It uses only what HTMseek's guide lists as public (`docs/writing-plugins/api.md` there), and `test/names_test.rb` holds it to that.
+- Ruby 4.1 or later, as HTMseek does.
+
+## Installing
+
+HTMseek's own `Gemfile` names this gem and htmseek-files, in its group `plugins`. So an installation of HTMseek has both after
+
+```sh
+bundle install
+```
+
+and there is nothing else to do: **Plugins** in HTMseek lists *Obsidian*, and **Sources** offers it.
+
+Neither gem is released on rubygems.org. Bundler fetches them from their repositories.
+
+To run HTMseek without it, say so: `HTMSEEK_PLUGINS=plugins:-obsidian`. The word `plugins` stands for all that comes with HTMseek. Its manual has the rest, under *Managing > Plugins*.
+
+## Settings
+
+An administrator finds them in HTMseek under **Settings > Obsidian vaults**. Each can be set for one source as well.
+
+| Setting | Default | |
+|---|---|---|
+| New notes each time | 200 | The others come with the next readings |
+| Folders of templates | `Templates` | Their notes are not read. Obsidian's own settings are not read, so name the folder here if yours is called otherwise |
+| Further properties | `none` | Keys beside `status`, `type`, `category` and `project` that the search narrows by; at most 20 |
+| Largest file, in MB | 100 | Larger files are not read |
+
+## Working on it
+
+Clone it beside a checkout of HTMseek, and have HTMseek take the plugin from your folder and not from its bundle:
+
+```sh
+git clone https://github.com/MadBomber/htmseek.git
+git clone https://github.com/MadBomber/htmseek-obsidian.git
+cd htmseek
+HTMSEEK_PLUGINS=plugins:../htmseek-obsidian bin/dev
+```
+
+`plugins` stands for all that comes with HTMseek, its folder `plugins/` and the plugin gems of its bundle, htmseek-files among them. A plugin in a folder is taken before the gem of the same name, so this is HTMseek as it is, with the vaults read by your checkout.
+
+### Tests
+
+The tests run inside HTMseek, with HTMseek's gems, as they use its contracts (`Htmseek::Contracts`). `HTMSEEK_APP` names the checkout. Without it, `../htmseek` is taken.
+
+```sh
+HTMSEEK_APP=../htmseek rake test       # this plugin's own tests; no database is needed
+HTMSEEK_APP=../htmseek rake test:set   # HTMseek's tests with this folder and htmseek-files as its only real plugins, and the above
+HTMSEEK_APP=../htmseek rake rubocop    # HTMseek's RuboCop, in its style
+```
+
+htmseek-files is taken from HTMseek's bundle, at the revision that its `Gemfile.lock` names. This repository's own `Gemfile` names it too, by its repository, for whoever runs `bundle install` here; the tests do not use that bundle.
+
+`rake test:set` needs HTMseek's test database. Set it up once, as HTMseek's README says, with a service name of your own so that no real data is touched:
+
+```sh
+cd ../htmseek
+export HTMSEEK_SERVICE_NAME=htmseekobsidian
+RAILS_ENV=test bin/rails db:test:prepare htmseek:database
+```
+
+One file by itself:
+
+```sh
+cd ../htmseek
+bundle exec ruby -Ilib -Itest ../htmseek-obsidian/test/vault_test.rb
+```
+
+The tests read `test/vault`, a made-up vault, and vaults of their own below the system's temporary folder. `test/needs_test.rb` starts HTMseek's plugin loader in a process of its own, with this plugin alone and with htmseek-files beside it.
+
+CI checks HTMseek out at `develop` beside this repository and runs the three tasks, the second without HTMseek's tests in a browser (`HTMSEEK_BROWSER_TESTS=no`): its Graph tab needs WebGL, which the runner does not have. It runs for every pull request and every push to `main`, once a week, and when it is started by hand, then against any branch of HTMseek (`htmseek_ref`).
+
+## Changing it
+
+HTMseek's `Gemfile.lock` names one revision of this gem; `main` may be ahead of it. A change that needs a change of HTMseek too is proved by starting CI by hand against HTMseek's branch, and is merged here first. HTMseek's manual says how, under *Writing plugins > A plugin as a gem*.
+
+A change that needs a change of htmseek-files goes the same way with one step more: htmseek-files is merged first, then HTMseek takes its new revision (`bundle update htmseek-files`), then this gem.
+
+Raise `Htmseek::Obsidian::VERSION` when a change lets the plugin read notes that it refused before: only another version number makes the sources ask for those again. A new revision with the same number does not.
+
+## Licence
+
+MIT, see [LICENSE](LICENSE).
