@@ -12,3 +12,4 @@
 - The help under *Largest file, in MB* said that a note is read up to 10 MB. It is 1 MB, and the help says so now.
 - `docs/manual.md`: what the plugin adds to HTMseek, for those who use it. It is in the package.
 - `test/installed/`: the tests of HTMseek with this plugin installed, which were in HTMseek (`test/plugins/installed/obsidian`). They are skipped when the plugin is tested on its own.
+- The facet `author` is now `authors`, labelled *Authors*: the key that `htmseek-authors` has for the same people. With both installed a person was two points of the Graph tab, one for each key; now it is one. A search that was saved with `facet.author.<name>` is now `facet.authors.<name>`.

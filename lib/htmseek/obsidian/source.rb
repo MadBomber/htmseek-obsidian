@@ -4,7 +4,7 @@ module Htmseek
   module Obsidian
     FACETS = [
       Facet.new(key: "folder", label: "Folder", type: :text, narrow: true),
-      Facet.new(key: "author", label: "Author", type: :list, narrow: true, read: ->(document) { document.people.map(&:name) }),
+      Facet.new(key: "authors", label: "Authors", type: :list, narrow: true, read: ->(document) { document.people.map(&:name) }),
       Facet.new(key: "property", label: "Property", type: :list, narrow: true),
       Facet.new(key: "aliases", label: "Also called", type: :list),
       Facet.new(key: "created", label: "Created", type: :date)
