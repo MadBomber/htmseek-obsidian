@@ -11,3 +11,4 @@
 - For those who have the plugin from before: with the new number, each source asks once more, at its next reading, for what it could not take before.
 - The help under *Largest file, in MB* said that a note is read up to 10 MB. It is 1 MB, and the help says so now.
 - `docs/manual.md`: what the plugin adds to HTMseek, for those who use it. It is in the package.
+- `test/installed/`: the tests of HTMseek with this plugin installed, which were in HTMseek (`test/plugins/installed/obsidian`). They are skipped when the plugin is tested on its own.

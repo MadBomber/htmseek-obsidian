@@ -3,7 +3,7 @@
 require_relative "obsidian_case"
 
 # A vault is read by what the files plugin reads a folder with. What HTMseek makes of that, when the files plugin is
-# not installed, is tested there with this plugin installed (test/plugins/installed/obsidian/needs_test.rb)
+# not installed, is tested with this plugin installed there (installed/needs_test.rb)
 class ObsidianLibraryTest < Minitest::Test
   HERE = File.expand_path("..", __dir__)
 
