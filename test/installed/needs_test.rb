@@ -22,6 +22,11 @@ class ObsidianNeedsTest < ActiveSupport::TestCase
     assert_match "Install htmseek-files", said
   end
 
+  # Alone it is refused for the library that it requires, before it registers: that says nothing about the declaration
+  test "it declares that it needs the files plugin" do
+    assert_equal %w[files], Htmseek.registry.plugin("obsidian").needs
+  end
+
   test "with it the application starts whichever is named first" do
     assert_equal "core files obsidian", Alone.start(obsidian, files)
     assert_equal "core files obsidian", Alone.start(files, obsidian)
