@@ -132,15 +132,28 @@ class ObsidianSourceTest < Minitest::Test
     assert_equal %w[Projekt/Größe garden/beds heading-tag shade], document("a.md").terms.map(&:code)
   end
 
-  def test_a_note_of_more_than_a_megabyte_is_skipped_and_one_of_nothing_but_signs_costs_little
+  def test_a_note_of_more_than_a_megabyte_is_skipped
     write("large.md", "[[Other]] " + ("` " * 524_288))
-    write("signs.md", "%%" * 250_000 + " `" * 250_000)
-    source = source_of
-    started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
 
-    assert_equal %w[large.md signs.md], keys(source)
-    assert_equal [ "it is larger than 1 MB", true ], assert_raises(Htmseek::Skip) { document("large.md", source) }.then { [ it.message, it.keep? ] }
-    assert_equal 499_999, document("signs.md", source).text.bytesize, "the comments are gone, the ticks close no code"
-    assert_operator Process.clock_gettime(Process::CLOCK_MONOTONIC) - started, :<, 10
+    assert_equal %w[large.md], keys
+    assert_equal [ "it is larger than 1 MB", true ], assert_raises(Htmseek::Skip) { document("large.md") }.then { [ it.message, it.keep? ] }
+  end
+
+  # Writes a note of so many signs of each kind and reads it
+  #
+  # @return [Array(Integer, Float)] the bytes of its text, and the seconds that the processor worked on it: on a
+  #   busy computer the clock on the wall says more about the others
+  def read_signs(count)
+    write("signs.md", "%%" * count + " `" * count)
+    started = Process.clock_gettime(Process::CLOCK_PROCESS_CPUTIME_ID)
+    [ document("signs.md").text.bytesize, Process.clock_gettime(Process::CLOCK_PROCESS_CPUTIME_ID) - started ]
+  end
+
+  # Four times the signs take about four times as long. Were each looked up among all others, it would be sixteen
+  def test_what_a_note_of_nothing_but_signs_costs_grows_with_its_size_and_no_faster
+    (_, some), (bytes, many) = read_signs(62_500), read_signs(250_000)
+
+    assert_equal 499_999, bytes, "the comments are gone, the ticks close no code"
+    assert_operator many / some, :<, 9
   end
 end
