@@ -1,6 +1,6 @@
 # Obsidian in HTMseek: manual
 
-This plugin adds one kind of source: an Obsidian vault on the computer that runs HTMseek. Its notes and PDF files become documents of a collection, with the links between the notes, their tags and their properties. It adds things to narrow a search by (**Folder**, **Author**, **Property**), a column of **Obsidian tags**, two lines in the drawer of a note (**Also called**, **Created**), and a section of settings.
+This plugin adds one kind of source: an Obsidian vault on the computer that runs HTMseek. Its notes and PDF files become documents of a collection, with the links between the notes, their tags and their properties. It adds things to narrow a search by (**Folder**, **Authors**, **Property**), a column of **Obsidian tags**, two lines in the drawer of a note (**Also called**, **Created**), and a section of settings.
 
 **It needs the Folders plugin (htmseek-files).** A vault is read with what that plugin reads a folder with. HTMseek does not start with this plugin and without that one.
 
@@ -100,12 +100,12 @@ tags: [garden/shade]
 | Shown as | Where | Comes from |
 |---|---|---|
 | **Property** | a list beside the results of **Search** to narrow by, and the drawer | `status`, `type`, `category`, `project`, and the keys of **Further properties**. Each value is one choice, written with its key: *status: draft*. A list gives one choice for each value. Yes and no are *true* and *false*. |
-| **Author** | a list beside the results to narrow by, and the drawer | `author` or `authors` |
+| **Authors** | a list beside the results to narrow by, and the drawer | `author` or `authors` |
 | **Folder** | a list beside the results to narrow by, and the drawer | the folder of the note below the top of the vault; a note at the top has none |
 | **Also called** | the drawer | `aliases` or `alias` |
 | **Created** | the drawer | `created`, a date. With a time of day and no time zone it can be a day off, as said above |
 
-The lists are offered in a collection that has a vault for a source.
+The lists are offered in a collection that has a vault for a source. With the plugin `htmseek-authors` the authors are in the **People** panel of a search instead, which counts persons, however their names are written.
 
 Keys may be written in large or small letters. A value is a text, a number or a date. A choice of **Property** is cut at 200 characters, its key and the colon included. Of a list the first 20 values are taken. `[[Name]]` in a value reads as *Name*.
 
