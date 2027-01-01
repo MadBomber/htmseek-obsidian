@@ -70,7 +70,7 @@ bin/rubocop --config ../htmseek-obsidian/.rubocop.yml ../htmseek-obsidian   # HT
 
 In the owner's workspace the same three are `asgard test_check`, `asgard set_check` and `asgard rubocop_check`, run in this folder; `HTMSEEK_APP` names the checkout of HTMseek for them, and without it `../htmseek` is taken. They are in `.loki`, which belongs to that workspace and needs its shared task files, so it does nothing elsewhere. There is no Rakefile.
 
-htmseek-files is taken from HTMseek's bundle, at the revision that its `Gemfile.lock` names. This repository's own `Gemfile` names it too, by its repository, for whoever runs `bundle install` here; the tests do not use that bundle.
+htmseek-files is taken from HTMseek's bundle, in the version that its `Gemfile.lock` names.
 
 To run this plugin's own tests with a checkout of htmseek-files instead, put its `lib` folder first where Ruby looks and start the tests directly. HTMseek's tasks cannot: they load HTMseek, with htmseek-files as its bundle has it.
 
@@ -100,9 +100,9 @@ CI checks HTMseek out at `develop` beside this repository and runs the same thre
 
 ## Changing it
 
-HTMseek's `Gemfile.lock` names one revision of this gem; `main` may be ahead of it. A change that needs a change of HTMseek too is proved by starting CI by hand against HTMseek's branch, and is merged here first. HTMseek's manual says how, under *Writing a plugin > The gem*.
+HTMseek's `Gemfile.lock` names one released version of this gem; `main` may be ahead of it. A change that needs a change of HTMseek too is proved by starting CI by hand against HTMseek's branch, and is merged here first. HTMseek's manual says how, under *Writing a plugin > The gem*.
 
-A change that needs a change of htmseek-files goes the same way with one step more: htmseek-files is merged first, then HTMseek takes its new revision (`bundle update htmseek-files`), then this gem.
+A change that needs a change of htmseek-files goes the same way with one step more: htmseek-files is merged and released first, then HTMseek takes its new version (`bundle update htmseek-files`), then this gem.
 
 Raise `Htmseek::Obsidian::VERSION` when a change lets the plugin read notes that it refused before: only another version number makes the sources ask for those again. A new revision with the same number does not.
 
