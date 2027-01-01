@@ -1,6 +1,6 @@
 # htmseek-obsidian
 
-Obsidian vaults as a source for [HTMseek](https://github.com/MadBomber/htmseek), a Rails application that reads documents into an [HTM](https://github.com/MadBomber/htm) memory and lets you search them.
+**This gem is a plugin for [HTMseek](https://github.com/MadBomber/htmseek)**, a Rails application that reads documents into an [HTM](https://github.com/MadBomber/htm) memory and lets you search them. It adds Obsidian vaults as a source.
 
 With this plugin a collection can have a vault of [Obsidian](https://obsidian.md) as a source. An administrator gives the full path of the folder that Obsidian opens, the one that holds `.obsidian`, on the computer that runs HTMseek. Its notes are read:
 
