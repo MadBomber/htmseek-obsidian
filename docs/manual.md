@@ -105,7 +105,7 @@ tags: [garden/shade]
 | **Also called** | the drawer | `aliases` or `alias` |
 | **Created** | the drawer | `created`, a date. With a time of day and no time zone it can be a day off, as said above |
 
-The lists are offered in a collection that has a vault for a source.
+The lists are offered in a collection that has a vault for a source. With the plugin `htmseek-authors` the authors are in the **People** panel of a search instead, which counts persons, however their names are written.
 
 Keys may be written in large or small letters. A value is a text, a number or a date. A choice of **Property** is cut at 200 characters, its key and the colon included. Of a list the first 20 values are taken. `[[Name]]` in a value reads as *Name*.
 
